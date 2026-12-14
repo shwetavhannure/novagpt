@@ -1,91 +1,128 @@
-# NovaGPT – AI-Powered MERN Chat Platform
+# NovaGPT
 
-NovaGPT is a full-stack AI conversational platform built using the MERN stack and powered by Groq API. It provides intelligent conversations, multiple AI models, secure authentication, email verification, and efficient chat management through a responsive interface.
+NovaGPT is a full stack AI chat application built with React, Express, and MongoDB. It uses Groq for AI responses and supports account registration, email verification, Google sign in, chat history, and password recovery.
 
-## 🚀 Key Features
+**Live app:** [https://novagpt-one.vercel.app/](https://novagpt-one.vercel.app/)
 
-- **AI-Powered Conversations:** Real-time AI responses using Groq API.
-- **Multiple AI Models:** Switch between three Groq models based on response speed, intelligence, and safety requirements.
-- **User Authentication:** Secure registration, login, Google OAuth, and JWT-based authentication.
-- **Email Verification:** Six-digit OTP verification with email validation, 10-minute expiry, maximum 5 attempts, and 30-second resend cooldown.
-- **Account Activation:** Unverified accounts remain pending and cannot log in.
-- **Chat Management:** Create, manage, and delete conversation threads.
-- **Dynamic Chat Titles:** Automatically generates contextual titles for conversations.
-- **Usage Tracking:** 20 prompts per rolling 24-hour block with quota tracking.
-- **Password Recovery:** Secure password-reset functionality through email.
+## Features
 
-## 🛠️ Tech Stack
+- Chat with Groq models and choose a model for each conversation.
+- Sign up with email verification, sign in with a password or Google, and reset a forgotten password.
+- Keep, revisit, and delete conversation threads. Thread titles are generated from the conversation topic.
+- Use a curated prompt library and view your account's prompt quota.
+- Free accounts can send 20 prompts per 24-hour quota window.
 
-| Category | Technologies |
+### Available models
+
+- `openai/gpt-oss-20b` — default model
+- `openai/gpt-oss-120b` — for more complex queries
+- `openai/gpt-oss-safeguard-20b` — safety-focused model
+
+## Technology
+
+| Area | Technologies |
 |---|---|
-| Frontend | React.js, CSS, Vite |
-| Backend | Node.js, Express.js |
+| Frontend | React, Vite, CSS |
+| Backend | Node.js, Express |
 | Database | MongoDB, Mongoose |
-| AI Integration | Groq API |
-| Authentication | JWT, Google OAuth |
-| Email Services | Resend / SMTP |
-| API Communication | REST API |
+| AI | Groq API |
+| Authentication | JWT, Google OAuth, bcrypt |
+| Email | Brevo API, Resend API, or SMTP |
 
-## 🤖 Supported AI Models
+## Run locally
 
-- `openai/gpt-oss-20b` – Default model for fast responses.
-- `openai/gpt-oss-120b` – Advanced model for complex queries.
-- `openai/gpt-oss-safeguard-20b` – Safety-focused model.
+### Requirements
 
-## ⚙️ Installation & Setup
+- Node.js and npm
+- A MongoDB database, local or hosted
+- A Groq API key for live AI responses
+- An email provider for verification and password reset emails
 
-**1. Clone the repository**
+### 1. Get the code and install dependencies
+
 ```bash
 git clone <your-repository-url>
 cd NovaGPT
-```
 
-**2. Install backend dependencies**
-```bash
 cd Backend
 npm install
+
+cd ../Frontend
+npm install
 ```
 
-**3. Configure environment variables**
+### 2. Configure the backend
 
-Create a `.env` file inside the Backend directory:
+Create `Backend/.env`:
+
 ```env
 PORT=5001
-MONGO_URI=
-GROQ_API_KEY=
-JWT_SECRET_KEY=
+MONGO_URI=mongodb://localhost:27017/novagpt
+GROQ_API_KEY=your_groq_api_key
+JWT_SECRET_KEY=replace_with_a_long_random_secret
+
+# The frontend address used for OAuth redirects and email links
+FRONTEND_URL=http://localhost:5174
+
+# Optional: enable Google sign in
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
+GOOGLE_CALLBACK_URL=http://localhost:5001/api/auth/google/callback
+
+# Configure at least one email provider.
+# Brevo:
+BREVO_API_KEY=
+BREVO_FROM_EMAIL=
+BREVO_FROM_NAME=NovaGPT Support
+
+# Or Resend (requires a verified sender address):
 RESEND_API_KEY=
+RESEND_FROM=
+
+# Or SMTP for local development:
 SMTP_USER=
 SMTP_PASS=
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_FROM=
 ```
 
-Add the required credentials before starting the application.
+Google sign in is optional. Add the callback URL to the authorized redirect URIs in your Google OAuth client. For local email testing only, `DEV_SHOW_OTP=true` can expose the verification code when delivery is unavailable; do not enable it in production.
 
-**4. Start the backend**
+### 3. Configure the frontend
+
+For local development, the Vite server runs on `http://localhost:5174` and the backend on port `5001`. The frontend resolves the local API address automatically, so no frontend environment file is needed.
+
+When deploying the frontend and backend separately, set `VITE_API_URL` in the frontend build environment to the public backend origin, for example:
+
+```env
+VITE_API_URL=https://your-backend-domain.example
+```
+
+Set the backend's `FRONTEND_URL` to the deployed frontend URL as well. Configure `PUBLIC_FRONTEND_URL` if the backend should use a specific public URL for email links. The backend must allow the frontend origin through its production CORS settings.
+
+### 4. Start both servers
+
+In one terminal:
+
 ```bash
+cd Backend
 npm run dev
 ```
 
-**5. Install and start frontend**
+In another terminal:
 
-Open another terminal:
 ```bash
 cd Frontend
-npm install
 npm run dev
 ```
 
-**6. Access the application**
-```text
-http://localhost:5174
-```
+Open [http://localhost:5174](http://localhost:5174).
 
-Ensure MongoDB is running locally before starting the backend.
+## Deployment
 
-## 👩‍💻 Developer
+The frontend is configured for Vercel with the Vite build output in `Frontend/dist`. The Express API is a separate service and needs a persistent MongoDB connection. Configure the production environment variables above in the respective hosting dashboards; never commit API keys, database credentials, or JWT secrets. Set `VITE_API_URL` to the deployed API origin before building the frontend.
+
+## Developer
 
 **Shweta Vhannure**
-
-
